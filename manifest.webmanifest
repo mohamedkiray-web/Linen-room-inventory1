@@ -1,0 +1,20 @@
+{
+  "name": "جرد كتان الغرف",
+  "short_name": "جرد الكتان",
+  "description": "إدارة جرد كتان غرف الفندق",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f5",
+  "theme_color": "#145c50",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
