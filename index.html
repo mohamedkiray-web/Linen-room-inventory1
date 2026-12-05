@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#145c50"><title>جرد كتان الغرف</title>
+<style>
+:root{--green:#145c50;--bg:#f3f6f5;--ink:#18332e;--muted:#657873;--line:#dce6e2;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}header{background:var(--green);color:white;padding:18px 16px 20px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;opacity:.85;font-size:13px}.wrap{max-width:850px;margin:auto;padding:14px}.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 13px}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);border-radius:22px;padding:10px 14px}.tabs button.active{background:var(--green);color:white;border-color:var(--green)}section.panel{display:none}section.panel.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #153c3010}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:0}input,select{font:inherit;border:1px solid #cbd9d4;border-radius:10px;padding:11px;background:white;color:var(--ink);width:100%;min-width:0}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 13px;background:var(--green);color:white}button.secondary{background:#e8f1ee;color:var(--green)}button.danger{background:#fff0ef;color:var(--red)}button.small{padding:7px 10px}.muted{color:var(--muted);font-size:13px}.item{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item .name{flex:1}.qty{display:flex;align-items:center;gap:8px}.qty strong{min-width:25px;text-align:center;font-variant-numeric:tabular-nums}.qty button{width:34px;height:34px;padding:0;font-size:19px}.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:#eef5f2;border-radius:12px;padding:12px}.stat b{display:block;font-size:22px;color:var(--green)}.empty{text-align:center;padding:20px;color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.toolbar button{flex:1}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 7px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-weight:600}.roomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}.roombtn{background:#edf5f2;color:var(--green);border:1px solid #d6e6df;text-align:center;padding:12px 5px}.roombtn.selected{background:var(--green);color:white}.hide{display:none!important}footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+</style></head>
+<body>
+<header><h1>جرد كتان الغرف</h1><p>إدارة المباني والأدوار والغرف والكميات والتقارير</p></header>
+<main class="wrap">
+<nav class="tabs">
+<button class="active" data-tab="inventory">الجرد</button><button data-tab="reports">التقارير</button><button data-tab="setup">الإعدادات</button><button data-tab="backup">النسخ الاحتياطي</button>
+</nav>
+<section id="inventory" class="panel active">
+<div class="card"><h2>اختيار موقع الجرد</h2><div class="row"><select id="bSelect"></select><select id="fSelect"></select></div><div style="margin-top:10px"><div class="muted">اختر الغرفة أو أضف غرفة من الإعدادات</div><div id="rooms" class="roomgrid" style="margin-top:9px"></div></div></div>
+<div id="roomCard" class="card hide"><div class="row"><h2 id="roomTitle" style="flex:1"></h2><button class="secondary small" id="clearRoom">تصفير الغرفة</button></div><div id="roomItems"></div><div class="muted">يتم حفظ الكميات تلقائياً على هذا الجهاز.</div></div>
+</section>
+<section id="reports" class="panel">
+<div class="card"><h2>تقرير إجمالي الأصناف</h2><div class="row"><select id="rBuilding"></select><select id="rFloor"></select></div><div id="reportStats" class="statgrid" style="margin-top:12px"></div><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>إجمالي العدد</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+</section>
+<section id="setup" class="panel">
+<div class="card"><h2>المباني</h2><div class="row"><input id="newBuilding" placeholder="اسم المبنى"><button id="addBuilding">إضافة مبنى</button></div><div id="buildingList"></div></div>
+<div class="card"><h2>الأدوار</h2><div class="row"><select id="sBuilding"></select><input id="newFloor" placeholder="اسم أو رقم الدور"><button id="addFloor">إضافة</button></div><div id="floorList"></div></div>
+<div class="card"><h2>الغرف</h2><div class="row"><select id="sFloorBuilding"></select><select id="sFloor"></select><input id="newRoom" placeholder="رقم الغرفة"><button id="addRoom">إضافة</button></div><div id="roomList" class="muted"></div></div>
+<div class="card"><h2>أصناف الكتان</h2><div class="row"><input id="newItem" placeholder="اسم الصنف"><button id="addItem">إضافة صنف</button></div><div id="itemList"></div></div>
+</section>
+<section id="backup" class="panel"><div class="card"><h2>النسخ الاحتياطي</h2><p class="muted">احفظ نسخة من بياناتك أو استعد نسخة سابقة. البيانات الحالية محفوظة في متصفح هذا الجهاز فقط.</p><div class="toolbar"><button id="exportJson">تنزيل نسخة JSON</button><button class="secondary" id="exportCsv">تصدير تقرير CSV</button></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><label class="muted">استعادة نسخة JSON</label><input type="file" id="importFile" accept=".json,application/json" style="margin:8px 0"><button id="importBtn">استعادة البيانات</button></div></section>
+<footer>نظام جرد كتان الغرف · إصدار أولي يعمل محلياً على الجهاز</footer>
+</main>
+<script>
+const KEY='linen-room-inventory-v1';
+const initial=()=>({buildings:[{id:'b1',name:'المبنى الرئيسي',floors:[{id:'f1',name:'الدور الأرضي',rooms:['101','102','103']},{id:'f2',name:'الدور الأول',rooms:['201','202']}]}],items:['ملاءة سرير','كيس مخدة','غطاء سرير','فوطة كبيرة','فوطة صغيرة'],counts:{},selected:null});
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||initial()}catch(e){data=initial()}
+const $=id=>document.getElementById(id), save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function building(id){return data.buildings.find(x=>x.id===id)}
+function floor(bid,fid){return building(bid)?.floors.find(x=>x.id===fid)}
+function roomKey(bid,fid,room){return [bid,fid,room].join('|')}
+function selected(){return data.selected}
+function allRooms(){return data.buildings.flatMap(b=>b.floors.flatMap(f=>f.rooms.map(r=>({b,f,r}))))}
+function render(){
+ const bOpts=data.buildings.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('');
+ $('bSelect').innerHTML=bOpts||'<option value="">لا توجد مبانٍ</option>';
+ $('rBuilding').innerHTML='<option value="all">كل المباني</option>'+bOpts;
+ $('sBuilding').innerHTML=bOpts; $('sFloorBuilding').innerHTML=bOpts;
+ const sel=selected(); if(sel&&building(sel.b)&&floor(sel.b,sel.f)){ $('bSelect').value=sel.b; $('fSelect').value=sel.f; } 
+ renderFloors(); renderRooms(); renderRoom(); renderSetupLists(); renderReport();
+}
+function renderFloors(){
+ const b=building($('bSelect').value)||data.buildings[0]; const floors=b?.floors||[];
+ $('fSelect').innerHTML=floors.map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('')||'<option value="">لا توجد أدوار</option>';
+ $('rFloor').innerHTML='<option value="all">كل الأدوار</option>'+floors.map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('');
+}
+function renderRooms(){
+ const b=building($('bSelect').value)||data.buildings[0], f=b?.floors.find(x=>x.id===$('fSelect').value)||b?.floors[0];
+ $('rooms').innerHTML=f?.rooms.map(r=>'<button class="roombtn '+(selected()?.r===r&&selected()?.f===f.id?'selected':'')+'" data-room="'+esc(r)+'">'+esc(r)+'</button>').join('')||'<div class="empty">أضف مبنى ودوراً وغرفاً من الإعدادات</div>';
+}
+function renderRoom(){
+ const s=selected(), f=s&&floor(s.b,s.f);
+ if(!s||!f||!f.rooms.includes(s.r)){ $('roomCard').classList.add('hide');return}
+ $('roomCard').classList.remove('hide'); $('roomTitle').textContent='الغرفة '+s.r;
+ const key=roomKey(s.b,s.f,s.r), vals=data.counts[key]||{};
+ $('roomItems').innerHTML=data.items.map((it,i)=>'<div class="item"><span class="name">'+esc(it)+'</span><div class="qty"><button class="secondary" data-change="'+i+'" data-delta="-1">−</button><strong>'+Number(vals[it]||0)+'</strong><button data-change="'+i+'" data-delta="1">+</button></div><input aria-label="عدد '+esc(it)+'" data-number="'+i+'" type="number" min="0" step="1" value="'+Number(vals[it]||0)+'" style="max-width:78px;padding:8px"></div>').join('')||'<div class="empty">أضف أصناف الكتان من الإعدادات</div>';
+}
+function renderSetupLists(){
+ $('buildingList').innerHTML=data.buildings.map(b=>'<div class="item"><span class="name">'+esc(b.name)+'</span><button class="danger small" data-del-building="'+b.id+'">حذف</button></div>').join('')||'<p class="muted">لا توجد مبانٍ</p>';
+ const b=building($('sBuilding').value)||data.buildings[0];
+ $('floorList').innerHTML=(b?.floors||[]).map(f=>'<div class="item"><span class="name">'+esc(f.name)+' · '+f.rooms.length+' غرفة</span><button class="danger small" data-del-floor="'+f.id+'">حذف</button></div>').join('');
+ const rb=building($('sFloorBuilding').value)||data.buildings[0];
+ $('sFloor').innerHTML=(rb?.floors||[]).map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('');
+ const rf=rb?.floors.find(f=>f.id===$('sFloor').value)||rb?.floors[0];
+ $('roomList').textContent=rf?'الغرف: '+(rf.rooms.join('، ')||'لا توجد غرف'):'لا توجد أدوار';
+ $('itemList').innerHTML=data.items.map((it,i)=>'<div class="item"><span class="name">'+esc(it)+'</span><button class="danger small" data-del-item="'+i+'">حذف</button></div>').join('');
+}
+function renderReport(){
+ const bid=$('rBuilding').value||'all'; const fid=$('rFloor').value||'all';
+ const sums=Object.fromEntries(data.items.map(it=>[it,0])); let roomCount=0;
+ allRooms().filter(x=>(bid==='all'||x.b.id===bid)&&(fid==='all'||x.f.id===fid)).forEach(x=>{roomCount++;const v=data.counts[roomKey(x.b.id,x.f.id,x.r)]||{};data.items.forEach(it=>sums[it]+=Number(v[it]||0))});
+ $('reportStats').innerHTML='<div class="stat"><span class="muted">عدد الغرف</span><b>'+roomCount+'</b></div><div class="stat"><span class="muted">إجمالي قطع الكتان</span><b>'+Object.values(sums).reduce((a,b)=>a+b,0)+'</b></div>';
+ $('reportRows').innerHTML=data.items.map(it=>'<tr><td>'+esc(it)+'</td><td><b>'+sums[it]+'</b></td></tr>').join('')||'<tr><td colspan="2">لا توجد أصناف</td></tr>';
+}
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab));render()}));
+$('bSelect').onchange=()=>{renderFloors();renderRooms();renderRoom()};
+$('fSelect').onchange=()=>{renderRooms();renderRoom()};
+$('rooms').onclick=e=>{const btn=e.target.closest('[data-room]');if(!btn)return;data.selected={b:$('bSelect').value,f:$('fSelect').value,r:btn.dataset.room};renderRooms();renderRoom()};
+$('roomItems').onclick=e=>{const btn=e.target.closest('[data-change]');if(!btn)return;const s=selected(),key=roomKey(s.b,s.f,s.r),it=data.items[+btn.dataset.change];data.counts[key]??={};data.counts[key][it]=Math.max(0,Number(data.counts[key][it]||0)+Number(btn.dataset.delta));save();renderRoom();renderReport()};
+$('roomItems').onchange=e=>{const inp=e.target.closest('[data-number]');if(!inp)return;const s=selected(),key=roomKey(s.b,s.f,s.r),it=data.items[+inp.dataset.number];data.counts[key]??={};data.counts[key][it]=Math.max(0,Math.floor(Number(inp.value)||0));save();renderRoom();renderReport()};
+$('clearRoom').onclick=()=>{if(!selected()||!confirm('تأكيد تصفير جميع كميات هذه الغرفة؟'))return;delete data.counts[roomKey(selected().b,selected().f,selected().r)];save();renderRoom();renderReport()};
+$('addBuilding').onclick=()=>{const n=$('newBuilding').value.trim();if(!n)return;data.buildings.push({id:uid(),name:n,floors:[]});$('newBuilding').value='';save();render()};
+$('addFloor').onclick=()=>{const b=building($('sBuilding').value),n=$('newFloor').value.trim();if(!b||!n)return;b.floors.push({id:uid(),name:n,rooms:[]});$('newFloor').value='';save();render()};
+$('addRoom').onclick=()=>{const b=building($('sFloorBuilding').value),f=b?.floors.find(x=>x.id===$('sFloor').value),n=$('newRoom').value.trim();if(!f||!n)return;if(f.rooms.includes(n)){alert('رقم الغرفة موجود بالفعل');return}f.rooms.push(n);$('newRoom').value='';save();render()};
+$('addItem').onclick=()=>{const n=$('newItem').value.trim();if(!n)return;if(data.items.includes(n)){alert('الصنف موجود بالفعل');return}data.items.push(n);$('newItem').value='';save();render()};
+document.addEventListener('click',e=>{
+ const db=e.target.closest('[data-del-building]');if(db){if(!confirm('حذف المبنى وكل بيانات غرفه؟'))return;const id=db.dataset.delBuilding;const keys=Object.keys(data.counts).filter(k=>k.startsWith(id+'|'));keys.forEach(k=>delete data.counts[k]);data.buildings=data.buildings.filter(b=>b.id!==id);data.selected=null;save();render()}
+ const df=e.target.closest('[data-del-floor]');if(df){if(!confirm('حذف الدور وكل بيانات غرفه؟'))return;const b=building($('sBuilding').value),f=b?.floors.find(x=>x.id===df.dataset.delFloor);if(f){f.rooms.forEach(r=>delete data.counts[roomKey(b.id,f.id,r)]);b.floors=b.floors.filter(x=>x.id!==f.id)}data.selected=null;save();render()}
+ const di=e.target.closest('[data-del-item]');if(di){const it=data.items[+di.dataset.delItem];if(!confirm('حذف الصنف '+it+' من النظام؟'))return;data.items=data.items.filter(x=>x!==it);Object.values(data.counts).forEach(v=>delete v[it]);save();render()}
+});
+$('sBuilding').onchange=renderSetupLists;$('sFloorBuilding').onchange=renderSetupLists;$('sFloor').onchange=renderSetupLists;
+$('rBuilding').onchange=()=>{const b=building($('rBuilding').value);$('rFloor').innerHTML='<option value="all">كل الأدوار</option>'+(b?.floors||data.buildings.flatMap(x=>x.floors)).map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('');renderReport()};
+$('rFloor').onchange=renderReport;
+$('exportJson').onclick=()=>download('linen-backup.json',JSON.stringify(data,null,2),'application/json');
+function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('exportCsv').onclick=()=>{const rows=[['المبنى','الدور','الغرفة',...data.items]];allRooms().forEach(x=>{const v=data.counts[roomKey(x.b.id,x.f.id,x.r)]||{};rows.push([x.b.name,x.f.name,x.r,...data.items.map(it=>Number(v[it]||0))])});const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download('linen-report.csv',csv,'text/csv;charset=utf-8')};
+$('importBtn').onclick=async()=>{const file=$('importFile').files[0];if(!file){alert('اختر ملف النسخة أولاً');return}try{const d=JSON.parse(await file.text());if(!Array.isArray(d.buildings)||!Array.isArray(d.items)||!d.counts)throw Error();if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. متابعة؟'))return;data=d;save();render();alert('تم استعادة النسخة')}catch(e){alert('الملف غير صالح أو ليس نسخة من هذا النظام')}};
+render();
+</script></body></html>
