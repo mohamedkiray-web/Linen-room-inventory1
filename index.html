@@ -14,7 +14,10 @@
 <button class="active" data-tab="inventory">الجرد</button><button data-tab="reports">التقارير</button><button data-tab="setup">الإعدادات</button><button data-tab="backup">النسخ الاحتياطي</button>
 </nav>
 <section id="inventory" class="panel active">
-<div class="card"><h2>اختيار موقع الجرد</h2><div class="row"><select id="bSelect"></select><select id="fSelect"></select></div><div style="margin-top:10px"><div class="muted">اختر الغرفة أو أضف غرفة من الإعدادات</div><div id="rooms" class="roomgrid" style="margin-top:9px"></div></div></div>
+<div class="card"><h2>اختيار موقع الجرد</h2>
+<div class="row"><input id="quickBuildingName" placeholder="اسم مبنى جديد"><button id="quickAddBuilding" class="secondary">+ إضافة مبنى</button></div>
+<div class="row" style="margin-top:8px"><input id="quickFloorName" placeholder="اسم الدور الجديد"><button id="quickAddFloor" class="secondary">+ إضافة دور</button></div>
+<div class="row" style="margin-top:10px"><select id="bSelect"></select><select id="fSelect"></select></div><div style="margin-top:10px"><div class="muted">اختر الغرفة أو أضف غرفة من الإعدادات</div><div id="rooms" class="roomgrid" style="margin-top:9px"></div></div></div>
 <div id="roomCard" class="card hide"><div class="row"><h2 id="roomTitle" style="flex:1"></h2><button class="secondary small" id="clearRoom">تصفير الغرفة</button></div><div id="roomItems"></div><div class="muted">يتم حفظ الكميات تلقائياً على هذا الجهاز.</div></div>
 </section>
 <section id="reports" class="panel">
@@ -83,6 +86,8 @@ function renderReport(){
  $('reportRows').innerHTML=data.items.map(it=>'<tr><td>'+esc(it)+'</td><td><b>'+sums[it]+'</b></td></tr>').join('')||'<tr><td colspan="2">لا توجد أصناف</td></tr>';
 }
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab));render()}));
+$('quickAddBuilding').onclick=()=>{const n=$('quickBuildingName').value.trim();if(!n){alert('اكتب اسم المبنى أولاً');return}const b={id:uid(),name:n,floors:[]};data.buildings.push(b);data.selected=null;save();render();$('bSelect').value=b.id;renderFloors();renderRooms();renderRoom();$('quickBuildingName').value='';$('quickFloorName').focus()};
+$('quickAddFloor').onclick=()=>{const b=building($('bSelect').value),n=$('quickFloorName').value.trim();if(!b){alert('أضف مبنى أو اختر مبنى أولاً');return}if(!n){alert('اكتب اسم الدور أولاً');return}const f={id:uid(),name:n,rooms:[]};b.floors.push(f);data.selected=null;save();render();$('bSelect').value=b.id;renderFloors();$('fSelect').value=f.id;renderRooms();renderRoom();$('quickFloorName').value=''};
 $('bSelect').onchange=()=>{renderFloors();renderRooms();renderRoom()};
 $('fSelect').onchange=()=>{renderRooms();renderRoom()};
 $('rooms').onclick=e=>{const btn=e.target.closest('[data-room]');if(!btn)return;data.selected={b:$('bSelect').value,f:$('fSelect').value,r:btn.dataset.room};renderRooms();renderRoom()};
