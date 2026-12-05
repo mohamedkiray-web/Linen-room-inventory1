@@ -17,7 +17,9 @@
 <div class="card"><h2>اختيار موقع الجرد</h2>
 <div class="row"><input id="quickBuildingName" placeholder="اسم مبنى جديد"><button id="quickAddBuilding" class="secondary">+ إضافة مبنى</button></div>
 <div class="row" style="margin-top:8px"><input id="quickFloorName" placeholder="اسم الدور الجديد"><button id="quickAddFloor" class="secondary">+ إضافة دور</button></div>
-<div class="row" style="margin-top:10px"><select id="bSelect"></select><select id="fSelect"></select></div><div style="margin-top:10px"><div class="muted">اختر الغرفة أو أضف غرفة من الإعدادات</div><div id="rooms" class="roomgrid" style="margin-top:9px"></div></div></div>
+<div class="row" style="margin-top:10px"><select id="bSelect"></select><select id="fSelect"></select></div>
+<div class="row" style="margin-top:8px"><input id="quickRoomName" placeholder="رقم الغرفة الجديدة"><button id="quickAddRoom" class="secondary">+ إضافة غرفة</button></div>
+<div style="margin-top:10px"><div class="muted">اضغط على رقم الغرفة لفتحها وبدء الجرد</div><div id="rooms" class="roomgrid" style="margin-top:9px"></div></div></div>
 <div id="roomCard" class="card hide"><div class="row"><h2 id="roomTitle" style="flex:1"></h2><button class="secondary small" id="clearRoom">تصفير الغرفة</button></div><div id="roomItems"></div><div class="muted">يتم حفظ الكميات تلقائياً على هذا الجهاز.</div></div>
 </section>
 <section id="reports" class="panel">
@@ -91,6 +93,7 @@ $('quickAddFloor').onclick=()=>{const b=building($('bSelect').value),n=$('quickF
 $('bSelect').onchange=()=>{renderFloors();renderRooms();renderRoom()};
 $('fSelect').onchange=()=>{renderRooms();renderRoom()};
 $('rooms').onclick=e=>{const btn=e.target.closest('[data-room]');if(!btn)return;data.selected={b:$('bSelect').value,f:$('fSelect').value,r:btn.dataset.room};renderRooms();renderRoom()};
+$('quickAddRoom').onclick=()=>{const b=building($('bSelect').value),f=b?.floors.find(x=>x.id===$('fSelect').value),n=$('quickRoomName').value.trim();if(!b){alert('أضف مبنى أولاً');return}if(!f){alert('أضف دوراً أو اختر دوراً أولاً');return}if(!n){alert('اكتب رقم الغرفة أولاً');return}if(f.rooms.includes(n)){alert('رقم الغرفة موجود بالفعل في هذا الدور');return}f.rooms.push(n);data.selected={b:b.id,f:f.id,r:n};$('quickRoomName').value='';save();render();$('bSelect').value=b.id;renderFloors();$('fSelect').value=f.id;renderRooms();renderRoom()};
 $('roomItems').onclick=e=>{const btn=e.target.closest('[data-change]');if(!btn)return;const s=selected(),key=roomKey(s.b,s.f,s.r),it=data.items[+btn.dataset.change];data.counts[key]??={};data.counts[key][it]=Math.max(0,Number(data.counts[key][it]||0)+Number(btn.dataset.delta));save();renderRoom();renderReport()};
 $('roomItems').onchange=e=>{const inp=e.target.closest('[data-number]');if(!inp)return;const s=selected(),key=roomKey(s.b,s.f,s.r),it=data.items[+inp.dataset.number];data.counts[key]??={};data.counts[key][it]=Math.max(0,Math.floor(Number(inp.value)||0));save();renderRoom();renderReport()};
 $('clearRoom').onclick=()=>{if(!selected()||!confirm('تأكيد تصفير جميع كميات هذه الغرفة؟'))return;delete data.counts[roomKey(selected().b,selected().f,selected().r)];save();renderRoom();renderReport()};
