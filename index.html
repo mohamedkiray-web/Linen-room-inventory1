@@ -106,4 +106,5 @@ function download(name,content,type){const a=document.createElement('a'),url=URL
 $('exportCsv').onclick=()=>{const rows=[['المبنى','الدور','الغرفة',...data.items]];allRooms().forEach(x=>{const v=data.counts[roomKey(x.b.id,x.f.id,x.r)]||{};rows.push([x.b.name,x.f.name,x.r,...data.items.map(it=>Number(v[it]||0))])});const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download('linen-report.csv',csv,'text/csv;charset=utf-8')};
 $('importBtn').onclick=async()=>{const file=$('importFile').files[0];if(!file){alert('اختر ملف النسخة أولاً');return}try{const d=JSON.parse(await file.text());if(!Array.isArray(d.buildings)||!Array.isArray(d.items)||!d.counts)throw Error();if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. متابعة؟'))return;data=d;save();render();alert('تم استعادة النسخة')}catch(e){alert('الملف غير صالح أو ليس نسخة من هذا النظام')}};
 render();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}\n</script></body></html>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script></body></html>
